@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>提词板</title>
+    <link rel="stylesheet" href="./prompt.css" />
+  </head>
+  <body>
+    <div id="chrome" class="chrome" data-tauri-drag-region>
+      <div class="chrome-left" data-tauri-drag-region>
+        <strong id="title">提词板</strong>
+        <span id="status">暂停</span>
+      </div>
+      <div class="chrome-right">
+        <button type="button" class="chip" id="btn-play">播放</button>
+        <button type="button" class="chip" id="btn-reset">复位</button>
+        <button type="button" class="chip" id="btn-slower">减速</button>
+        <button type="button" class="chip" id="btn-faster">加速</button>
+        <button type="button" class="chip" id="btn-clickthrough">穿透</button>
+        <button type="button" class="chip danger" id="btn-close">关闭</button>
+      </div>
+    </div>
+
+    <div id="stage" class="stage">
+      <div id="guide" class="guide" hidden></div>
+      <div id="scroller" class="scroller">
+        <div id="content" class="content">加载中…</div>
+      </div>
+    </div>
+
+    <script src="./prompt.js"></script>
+  </body>
+</html>

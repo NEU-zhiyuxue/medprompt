@@ -1,0 +1,25 @@
+{
+  "name": "medprompt",
+  "private": false,
+  "license": "MIT",
+  "description": "Windows teleprompter built with Tauri 2 — capture-hide overlay, hotkeys, PowerPoint slide follow",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "start": "tauri dev",
+    "dev": "tauri dev",
+    "build": "tauri build --no-bundle",
+    "build:installer": "tauri build",
+    "tauri": "tauri",
+    "shortcut": "cmd /c \"创建桌面快捷方式.bat\"",
+    "app": "src-tauri\\target\\release\\medprompt.exe"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2",
+    "@tauri-apps/plugin-global-shortcut": "^2",
+    "katex": "^0.19.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

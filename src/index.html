@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MedPrompt</title>
+    <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div class="brand-name">MedPrompt</div>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-block" id="btn-new">新建</button>
+      <ul class="script-list" id="script-list"></ul>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar">
+        <input
+          id="script-title"
+          class="title-input"
+          type="text"
+          placeholder="标题"
+          maxlength="80"
+        />
+        <div class="topbar-actions">
+          <label class="toggle toggle-capture" title="关闭后可正常截屏">
+            <input id="hide-capture" type="checkbox" checked />
+            <span>隐形</span>
+          </label>
+          <button
+            type="button"
+            class="btn-icon"
+            id="btn-settings"
+            title="设置"
+            aria-label="设置"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.2 7.2 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.55-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.86 14.5a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.3.59.22l2.39-.96c.5.39 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.55 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.03-1.58ZM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2Z"
+              />
+            </svg>
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-save">保存</button>
+          <button type="button" class="btn btn-primary" id="btn-start">开始提词</button>
+        </div>
+      </header>
+
+      <div id="editor-toolbar-host" class="editor-toolbar-host"></div>
+      <div class="editor-row">
+        <div id="rich-editor-root" class="rich-editor-root"></div>
+        <aside class="outline-panel" id="outline-panel" aria-label="大纲">
+          <div class="outline-title">大纲</div>
+          <div class="outline-list" id="outline-list"></div>
+          <div class="outline-empty" id="outline-empty">无标题</div>
+        </aside>
+      </div>
+    </section>
+
+    <div id="settings-modal" class="settings-modal" hidden>
+      <div class="settings-dialog settings-dialog--split" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <header class="settings-dialog-head">
+          <strong id="settings-title">设置</strong>
+          <button type="button" class="btn-icon" id="btn-settings-close" title="关闭" aria-label="关闭">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" />
+            </svg>
+          </button>
+        </header>
+        <div class="settings-split">
+          <nav class="settings-nav" aria-label="设置分页">
+            <button type="button" class="settings-nav-btn is-active" data-settings-tab="prompt">
+              提词板
+            </button>
+            <button type="button" class="settings-nav-btn" data-settings-tab="hotkeys">
+              快捷键
+            </button>
+          </nav>
+          <div class="settings-panes">
+            <div class="settings-pane" id="settings-pane-prompt" data-settings-pane="prompt">
+              <h3 class="settings-section-title">显示与滚动</h3>
+              <div class="settings-grid">
+                <label class="field">
+                  <span>字号</span>
+                  <input id="font-size" type="range" min="12" max="72" value="18" />
+                  <em id="font-size-val">18</em>
+                </label>
+                <label class="field">
+                  <span>速度</span>
+                  <input id="speed" type="range" min="10" max="120" value="36" />
+                  <em id="speed-val">36</em>
+                </label>
+                <label class="field">
+                  <span>行距</span>
+                  <input id="line-height" type="range" min="120" max="220" value="160" />
+                  <em id="line-height-val">1.6</em>
+                </label>
+                <label class="field">
+                  <span>底色浓度</span>
+                  <input id="bg-opacity" type="range" min="0" max="92" value="35" />
+                  <em id="bg-opacity-val">35%</em>
+                </label>
+                <label class="field">
+                  <span>文字</span>
+                  <input id="text-color" type="color" value="#143445" />
+                </label>
+                <label class="field">
+                  <span>背景</span>
+                  <input id="bg-color" type="color" value="#F4FAFC" />
+                </label>
+              </div>
+
+              <h3 class="settings-section-title">窗口与底色</h3>
+              <div class="toggles">
+                <label class="toggle">
+                  <input id="compact" type="checkbox" checked />
+                  <span>紧凑浮窗（不挡 PPT）</span>
+                </label>
+                <label class="toggle">
+                  <input id="frosted" type="checkbox" />
+                  <span>磨砂底</span>
+                </label>
+                <label class="toggle">
+                  <input id="no-bg" type="checkbox" />
+                  <span>无底色</span>
+                </label>
+                <label class="toggle">
+                  <input id="show-guide" type="checkbox" checked />
+                  <span>参考线</span>
+                </label>
+                <label class="toggle">
+                  <input id="loop-play" type="checkbox" />
+                  <span>循环</span>
+                </label>
+                <label class="toggle">
+                  <input id="list-play" type="checkbox" />
+                  <span>播完切下一词条</span>
+                </label>
+                <label class="toggle">
+                  <input id="mirror-x" type="checkbox" />
+                  <span>水平镜像</span>
+                </label>
+                <label class="toggle">
+                  <input id="smart-pause" type="checkbox" />
+                  <span>智能暂停</span>
+                </label>
+              </div>
+
+              <h3 class="settings-section-title">跟随放映</h3>
+              <div class="follow-row">
+                <span class="follow-label">模式</span>
+                <select id="follow-mode" class="tool-select">
+                  <option value="off">关</option>
+                  <option value="ppt">仅 PPT</option>
+                  <option value="vision">识图</option>
+                  <option value="auto" selected>自动</option>
+                </select>
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  id="btn-bind-page-hash"
+                  title="把当前屏幕特征绑到指定提词页"
+                >
+                  绑定本页屏幕
+                </button>
+              </div>
+              <p class="hotkey-hint">
+                跟随仅在 PowerPoint「幻灯片放映」(F5) 时生效，普通编辑视图读不到页码。自动模式：有放映则跟 PPT 页序，否则用已绑定屏幕特征。拖动顶栏移动，边缘缩放。改背景/文字色会立即作用到当前提词板。
+              </p>
+            </div>
+
+            <div class="settings-pane" id="settings-pane-hotkeys" data-settings-pane="hotkeys" hidden>
+              <h3 class="settings-section-title">快捷键</h3>
+              <div class="hotkey-grid" id="hotkey-grid"></div>
+              <p class="hotkey-hint" id="hotkey-status"></p>
+              <div class="hotkey-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-hotkey-apply">应用快捷键</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-hotkey-reset">恢复默认</button>
+              </div>
+              <p class="hotkey-hint">录制时按 Delete 清空该项；冲突项会自动置空，不影响其他键。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="prompt-overlay" class="prompt-overlay" hidden>
+      <div class="prompt-chrome" data-tauri-drag-region>
+        <span class="prompt-chrome-title" data-tauri-drag-region>提词板 · 拖动移动</span>
+        <span id="prompt-page" class="prompt-page-badge" title="页码 · 快捷键切页">1/1</span>
+        <span id="prompt-status" class="prompt-status-badge" hidden>暂停</span>
+        <button type="button" class="prompt-chrome-btn" id="prompt-settings" title="提词板设置">设置</button>
+        <button type="button" class="prompt-exit" id="prompt-close" title="退出提词 (Esc)">退出</button>
+      </div>
+      <div id="prompt-stage" class="prompt-stage">
+        <div class="prompt-card" id="prompt-card">
+          <div id="prompt-guide" class="prompt-guide" hidden></div>
+          <div id="prompt-scroller" class="prompt-scroller">
+            <div id="prompt-content" class="prompt-content md-body"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="./vendor/katex/katex.min.js"></script>
+    <script src="./markdown.js"></script>
+    <script src="./math-render.js"></script>
+    <script src="./rich-editor.js"></script>
+    <script src="./main.js"></script>
+  </body>
+</html>
